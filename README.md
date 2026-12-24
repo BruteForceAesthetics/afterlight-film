@@ -2,11 +2,13 @@
 
 **一个面向 Codex 的中文 Skill。** 从照片里找出故事，按这台电脑能承受的工作量，完成分镜、三维镜头、剪辑和复看。
 
-[![《等我一下》海滩镜头，点击查看参考片](docs/still.jpg)](https://github.com/BruteForceAesthetics/afterlight-film/releases/tag/v1.0.0)
+**《等我一下》 · 34 秒精选 · 1080p · 无声**　[查看海滩剧照](docs/still.jpg)
 
-**[下载 Skill](https://github.com/BruteForceAesthetics/afterlight-film/releases/download/v1.0.0/afterlight-film-v1.0.0.zip)**　·　**[完整参考片 · 1080p 无声版](https://github.com/BruteForceAesthetics/afterlight-film/releases/download/v1.0.0/Afterlight-2026-1080p-silent.mp4)**　·　[看制作复盘](docs/making-of.md)　·　[阅读 Skill](skills/afterlight-film/SKILL.md)
+https://github.com/user-attachments/assets/3150377e-af5d-4de7-8659-406dbbe7b432
 
-《等我一下》 · 4 分 54.5 秒 · 24 fps · 180.5 MB。公开版保留全部 7,068 帧，移除了声音。封面与影片仅供观看。安装包不含视频。
+**[下载 Skill](https://github.com/BruteForceAesthetics/afterlight-film/releases/download/v1.0.0/afterlight-film-v1.0.0.zip)**　·　**[下载全片 · 1080p 无声版](https://github.com/BruteForceAesthetics/afterlight-film/releases/download/v1.0.0/Afterlight-2026-1080p-silent.mp4)**　·　[看制作复盘](docs/making-of.md)　·　[阅读 Skill](skills/afterlight-film/SKILL.md)
+
+全片 4 分 54.5 秒，24 fps，180.5 MB。公开版保留全部 7,068 帧，移除了声音。预览、全片与剧照仅供观看。安装包不含视频。
 
 ## 从几张照片开始
 
