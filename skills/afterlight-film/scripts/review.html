@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:">
+<title>Afterlight · 逐镜复核</title>
+<style>
+:root{color-scheme:dark;--accent:#f6d49f}*{box-sizing:border-box}
+body{margin:0;background:#10181a;color:#edefed;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1520px;margin:auto;padding:24px}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #435155;margin-bottom:18px;padding-bottom:18px}
+h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:16px}small{font-size:13px;color:#b5c3c4}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,27%);gap:20px}
+button,select{border:1px solid #536366;border-radius:6px;background:#1d292c;color:#f4f5f0;padding:9px 12px;font:inherit;cursor:pointer}
+button:hover,button:focus-visible,button[aria-current=true]{border-color:var(--accent);color:var(--accent)}
+.movie{aspect-ratio:16/9;background:#000;overflow:hidden;margin-bottom:14px}
+video{width:100%;height:100%;display:block;object-fit:contain}
+#where{font:15px ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:1px;color:var(--accent)}
+aside{max-height:81vh;overflow:auto}aside button{display:block;width:100%;text-align:left;margin-top:8px}
+aside h2{padding:8px 0;background:#10181a}strong{color:var(--accent)}#detail{margin:13px 0;font-size:17px}
+#flags button{color:#ffbf9d}#bar{width:100%;accent-color:var(--accent);margin:14px 0}
+@media(max-width:840px){main{padding:13px}.layout{grid-template-columns:1fr}aside{max-height:initial}}
+</style>
+<main>
+<header><div><small>AFTERLIGHT　 /　看片</small><h1 id="title"></h1></div><div id="where"></div></header>
+<div class="layout"><section>
+<div class="movie"><video id="film" preload="metadata" controls playsinline></video></div>
+<input id="bar" type="range" min="0" step="1" value="0" aria-label="时间线">
+<div class="row">
+<button id="prev">← 上一帧</button><button id="play">播放 / 暂停</button><button id="next">下一帧 →</button>
+<select aria-label="播放速度" id="speed"><option value="1">原速</option><option value="0.5">0.5 倍</option><option value="0.25">0.25 倍</option></select>
+<button id="zoom">局部放大</button></div>
+<p id="detail"></p><p id="info"></p>
+<small>点击镜头或疑点跳转。放大后移动指针查看细节。时间码按帧估算，精确复核请查看对应的渲染帧。</small>
+</section><aside><h2>待复看 <span id="count"></span></h2><div id="flags"></div><h2>镜头</h2><div id="shots"></div></aside></div></main>
+<script>
+"use strict";
+const data=__AF_DATA__;
+const el=x=>document.getElementById(x), video=el("film"), bar=el("bar");
+const pad=x=>String(x).padStart(2,"0");
+const tc=n=>[Math.floor(n/data.fps/60),Math.floor(n/data.fps)%60,n%data.fps].map(pad).join(":");
+const current=()=>Math.min(data.frames-1,Math.max(0,Math.floor(video.currentTime*data.fps+0.0001)));
+let active=null, zoom=false;
+function jump(n){video.pause();video.currentTime=(Math.max(0,Math.min(data.frames-1,n))+.25)/data.fps;update()}
+function update(){
+ const n=current();bar.value=n;
+ el("where").textContent=tc(n)+"  /  "+tc(data.frames)+"  ·  f "+n;
+ const x=data.shots.find(r=>n>=r.start&&n<r.end);
+ if(!x||active===x.id)return;
+ if(active)el(active).setAttribute("aria-current","false");
+ active=x.id;el(active).setAttribute("aria-current","true");
+ el("detail").textContent=x.id+"   "+x.action;
+ el("info").textContent="检查  "+x.check;
+}
+function add(parent,label,n,id){
+ const b=document.createElement("button");b.textContent=label;
+ b.onclick=()=>jump(n);if(id)b.id=id;el(parent).appendChild(b)
+}
+el("title").textContent=data.title;el("count").textContent=String(data.flags.length);
+for(const [id,n,note] of data.flags)add("flags",tc(n)+"  "+id+"  "+note,n);
+for(const r of data.shots)add("shots",r.id+"  "+tc(r.start)+"　"+r.role+" · "+r.origin,r.start,r.id);
+video.src=data.movie;bar.max=data.frames-1;
+bar.oninput=()=>jump(Number(bar.value));
+el("prev").onclick=()=>jump(current()-1);el("next").onclick=()=>jump(current()+1);
+el("play").onclick=()=>video.paused?video.play():video.pause();
+el("speed").onchange=e=>{video.playbackRate=Number(e.target.value)};
+el("zoom").onclick=()=>{zoom=!zoom;video.style.transform=zoom?"scale(2)":"none";el("zoom").textContent=zoom?"还原":"局部放大";video.controls=!zoom};
+video.parentElement.onpointermove=e=>{if(!zoom)return;const r=e.currentTarget.getBoundingClientRect();
+video.style.transformOrigin=(e.clientX-r.left)/r.width*100+"% "+(e.clientY-r.top)/r.height*100+"%"};
+for(const event of ["loadedmetadata","timeupdate","seeked","pause","ended"])video.addEventListener(event,update);
+document.addEventListener("keydown",e=>{if(["INPUT","SELECT","VIDEO"].includes(e.target.tagName))return;
+if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();jump(current()+(e.key==="ArrowRight"?1:-1))}});
+update();
+</script>
+</html>
