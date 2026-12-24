@@ -1,0 +1,4 @@
+interface:
+  display_name: "Afterlight · 照片成片"
+  short_description: "按照片编写故事，检查电脑配置，完成三维建模、剪辑和逐镜复核"
+  default_prompt: "用 $afterlight-film 检查这台电脑的渲染能力，按我上传的照片编排一段有电影质感的三维回忆短片。"
